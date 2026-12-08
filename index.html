@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>R&amp;N Advent</title>
+<meta name="claude:search" content="A cosy digital advent calendar of 24 sealed envelopes. Each envelope opens on its date to reveal a polaroid photo, a song and a short poem; future days stay locked. Warm forest-green Christmas look with wax seals, fairy lights and falling snow.">
+<meta name="theme-color" content="#13261f">
+<link rel="icon" type="image/png" href="https://rabskhan289-cloud.github.io/se-gift/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Lora:ital,wght@0,400;0,500;1,400&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender and cosy — a love letter, not a game.
+   IDEA: a box of 24 sealed envelopes, one opened each morning.
+   PICTURE: the envelope grid under fairy lights; inside, a polaroid sliding out.
+   COLOUR and TYPE: forest green night, cream paper, red wax, gold; Caveat handwriting, Lora for poems, a touch of pixel for R&N.
+   LAYOUT: header with the pixel couple, then a 4-wide envelope grid; a full-screen sheet for each opened day. */
+:root{--bg:#13261f;--bg2:#1b3329;--paper:#f6eedb;--paper2:#e8dcbf;--ink:#3a2a20;--wax:#b3203a;--waxD:#7e1428;--gold:#e9c46a;--snow:#f1faee}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:radial-gradient(ellipse at 50% -10%,#24463a,var(--bg) 55%) fixed;color:var(--snow);font:16px/1.55 Lora,Georgia,serif;min-height:100vh;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.lights{position:fixed;top:0;left:0;right:0;height:34px;pointer-events:none;z-index:3}
+.lights svg{width:100%;height:100%}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.snow i{position:absolute;top:-6px;width:4px;height:4px;border-radius:50%;background:#fff;opacity:.75;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(var(--dx),105vh)}}
+header{position:relative;z-index:2;text-align:center;padding:44px 16px 8px}
+header canvas{width:132px;height:84px;image-rendering:pixelated;display:block;margin:0 auto 6px}
+.rn{font:16px 'Press Start 2P',monospace;color:var(--gold);letter-spacing:2px;text-shadow:2px 2px 0 var(--waxD)}
+h1{font:700 40px/1.05 Caveat,cursive;margin:6px 0 2px;color:var(--paper)}
+.sub{color:#a9c2b4;font-size:15px;margin:0}
+.back{position:absolute;left:14px;top:40px;font:10px 'Press Start 2P',monospace;color:var(--gold);text-decoration:none;padding:12px 6px;min-height:44px}
+.preview{display:inline-block;margin-top:10px;font:11px 'Press Start 2P',monospace;color:#13261f;background:var(--gold);padding:6px 8px;border-radius:4px}
+</style>
+<div class="lights" aria-hidden="true"><svg viewBox="0 0 400 34" preserveAspectRatio="none" id="lights"></svg></div>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<header>
+  <a class="back" href="https://rabskhan289-cloud.github.io/se-gift/">◄ R&amp;N</a>
+  <canvas id="couple" width="33" height="21" aria-label="The two of us in pixel art"></canvas>
+  <div class="rn">R&amp;N</div>
+  <h1>Our Advent</h1>
+  <p class="sub">One envelope a day until Christmas</p>
+  <div id="previewBadge" hidden class="preview"></div>
+</header>
+
+<style>
+main{position:relative;z-index:2;max-width:560px;margin:0 auto;padding:12px 16px 56px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 12px}
+.env{position:relative;aspect-ratio:4/3;border:0;padding:0;background:none;cursor:pointer;transform:rotate(var(--tilt));transition:transform .2s}
+.env:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+.body{position:absolute;inset:0;background:linear-gradient(160deg,var(--paper),var(--paper2));border-radius:5px;box-shadow:0 4px 0 rgba(0,0,0,.25),0 8px 14px rgba(0,0,0,.3)}
+.body::before,.body::after{content:'';position:absolute;bottom:0;width:50%;height:62%;background:linear-gradient(0deg,rgba(0,0,0,.05),rgba(0,0,0,0))}
+.body::before{left:0;clip-path:polygon(0 0,100% 100%,0 100%)}
+.body::after{right:0;clip-path:polygon(100% 0,100% 100%,0 100%)}
+.flap{position:absolute;left:0;right:0;top:0;height:58%;background:linear-gradient(180deg,#efe4c9,#ddcfae);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .5s;border-radius:5px 5px 0 0;z-index:2}
+.seal{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);width:44%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d8405a,var(--wax) 55%,var(--waxD));display:flex;align-items:center;justify-content:center;font:700 clamp(15px,4.6vw,24px)/1 Caveat,cursive;color:var(--gold);box-shadow:0 2px 0 rgba(0,0,0,.25);z-index:3}
+.tag{position:absolute;left:0;right:0;bottom:-19px;text-align:center;font:11px Lora,serif;color:#a9c2b4;white-space:nowrap}
+.peek{position:absolute;left:16%;right:16%;top:-14%;height:56%;background:#fff;padding:5% 5% 0;border-radius:2px;box-shadow:0 2px 6px rgba(0,0,0,.3);transform:rotate(-4deg);z-index:1;display:none}
+.peek div{width:100%;height:100%;background:var(--ph,linear-gradient(135deg,#7a9a8a,#2a4a3a)) center/cover}
+/* locked */
+.env.locked .body{filter:saturate(.3) brightness(.55)}
+.env.locked .flap{filter:brightness(.55) saturate(.3)}
+.env.locked .seal{background:#4a4a4a;color:#bbb;font-size:clamp(13px,3.8vw,20px)}
+.env.locked .seal::after{content:'';position:absolute;right:-6%;bottom:-6%;width:34%;height:30%;background:#cfcfcf;border-radius:2px;box-shadow:inset 0 -2px 0 #999}
+.env.locked .seal::before{content:'';position:absolute;right:0;bottom:16%;width:22%;height:24%;border:2px solid #cfcfcf;border-bottom:0;border-radius:6px 6px 0 0}
+.env.shake{animation:shake .4s}
+@keyframes shake{25%{transform:rotate(var(--tilt)) translateX(-5px)}75%{transform:rotate(var(--tilt)) translateX(5px)}}
+/* today */
+.env.today{z-index:2}
+.env.today .body{box-shadow:0 0 0 2px var(--gold),0 0 22px 6px rgba(233,196,106,.65),0 8px 14px rgba(0,0,0,.3);animation:glow 2s ease-in-out infinite}
+.env.today{animation:wiggle 3.2s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 2px var(--gold),0 0 32px 12px rgba(233,196,106,.85),0 8px 14px rgba(0,0,0,.3)}}
+@keyframes wiggle{0%,70%,100%{transform:rotate(var(--tilt))}76%{transform:rotate(calc(var(--tilt) - 6deg)) scale(1.06)}82%{transform:rotate(calc(var(--tilt) + 6deg)) scale(1.06)}88%{transform:rotate(calc(var(--tilt) - 4deg))}94%{transform:rotate(calc(var(--tilt) + 2deg))}}
+.env.today .tag{color:var(--gold);font-weight:500}
+/* opened */
+.env.opened .flap{display:none}
+.env.opened .body{background:linear-gradient(160deg,#e9dcbc,#d9c9a4)}
+.env.opened .body::before,.env.opened .body::after{height:70%;background:linear-gradient(0deg,#f6eedb,#efe4c9)}
+.env.opened .peek{display:block;z-index:1}
+.env.opened .body::before,.env.opened .body::after{z-index:2}
+.env.opened .seal{top:74%;width:32%;z-index:3}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:34px 0 0;font-size:13px;color:#a9c2b4}
+.legend span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.legend .t::before{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.legend .p::before{background:var(--wax)}
+.legend .l::before{background:#4a4a4a}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;background:var(--paper);color:var(--ink);font:500 15px Lora,serif;padding:10px 16px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.4);transition:.3s;z-index:30;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:380px){.grid{gap:12px 9px}.tag{font-size:10px}}
+</style>
+<main>
+  <div class="grid" id="grid"></div>
+  <div class="legend"><span class="t">Today</span><span class="p">Ready to open</span><span class="l">Not yet</span></div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(10,22,17,.97);overflow-y:auto;display:none;-webkit-overflow-scrolling:touch}
+.sheet.open{display:block}
+.inner{max-width:460px;margin:0 auto;padding:16px 22px 48px;position:relative}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.top button{min-width:44px;min-height:44px;border:0;border-radius:22px;background:#24463a;color:var(--paper);font:15px Lora,serif;padding:0 16px;cursor:pointer}
+.top button:disabled{opacity:.3}
+.nav{display:flex;gap:8px}
+.dayLabel{font:700 34px/1 Caveat,cursive;color:var(--gold);text-align:center;margin:4px 0 14px}
+.polaroid{background:#fff;padding:12px 12px 0;margin:0 auto;width:86%;box-shadow:0 10px 30px rgba(0,0,0,.5);transform:rotate(-3deg)}
+.sheet.open .polaroid{animation:slide .8s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes slide{from{transform:translateY(80px) rotate(0) scale(.85);opacity:0}to{transform:rotate(-3deg);opacity:1}}
+.photo{aspect-ratio:1;background:linear-gradient(135deg,#7a9a8a,#2a4a3a) center/cover;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.8);font:500 15px Lora,serif;text-align:center;padding:16px}
+.caption{font:700 26px/1.2 Caveat,cursive;color:var(--ink);text-align:center;padding:10px 6px 14px;text-wrap:balance}
+.song{margin:30px 0 12px}
+.song iframe{width:100%;height:80px;border:0;border-radius:12px;display:block}
+.noSong{height:80px;border-radius:12px;border:2px dashed #3d5c4f;display:flex;align-items:center;justify-content:center;color:#a9c2b4;font-size:14px}
+.spotify{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:22px;background:#1db954;color:#0b1f14;font:600 15px Lora,serif;text-decoration:none;margin-bottom:28px}
+.spotify[hidden]{display:none}
+.letter{background:repeating-linear-gradient(180deg,var(--paper) 0 27px,#e6d9bb 27px 28px);color:var(--ink);padding:22px 22px 24px;border-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,.4);font:17px/28px Lora,Georgia,serif;white-space:pre-line;position:relative}
+.letter::before{content:'';position:absolute;left:12px;top:0;bottom:0;width:1px;background:rgba(179,32,58,.35)}
+.sign{font:700 24px Caveat,cursive;text-align:right;margin-top:8px;color:var(--waxD);white-space:normal}
+</style>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="dayLabel">
+  <div class="inner">
+    <div class="top">
+      <button id="closeBtn">← All days</button>
+      <div class="nav"><button id="prevBtn" aria-label="Previous day">‹</button><button id="nextBtn" aria-label="Next day">›</button></div>
+    </div>
+    <div class="dayLabel" id="dayLabel"></div>
+    <div class="polaroid"><div class="photo" id="photo"></div><div class="caption" id="caption"></div></div>
+    <div class="song" id="song"></div>
+    <a class="spotify" id="spotifyBtn" target="_blank" rel="noopener">▶ Play on Spotify</a>
+    <div class="letter"><span id="poem"></span></div>
+  </div>
+</div>
+
+<style>
+.lock{position:fixed;inset:0;z-index:40;background:radial-gradient(ellipse at 50% 20%,#24463a,var(--bg) 60%);display:none;align-items:center;justify-content:center;padding:24px}
+.lock.show{display:flex}
+.lockBox{width:100%;max-width:360px;text-align:center}
+.lockBox canvas{width:132px;height:84px;image-rendering:pixelated;margin:0 auto 10px;display:block}
+.lockBox h2{font:700 36px/1.1 Caveat,cursive;color:var(--paper);margin:4px 0 6px}
+.lockBox p{color:#a9c2b4;margin:0 0 18px}
+.hint{font:700 26px/1.2 Caveat,cursive;color:var(--gold);margin:0 0 14px!important}
+.lockBox form{display:flex;flex-direction:column;gap:10px}
+.lockBox input{font:16px Lora,serif;padding:12px 14px;border-radius:12px;border:2px solid #3d5c4f;background:#0f2019;color:var(--paper);text-align:center;min-height:48px}
+.lockBox input:focus{outline:none;border-color:var(--gold)}
+.lockBox button{min-height:48px;border:0;border-radius:24px;background:var(--wax);color:var(--paper);font:600 16px Lora,serif;cursor:pointer}
+.lockBox .err{color:#f0a0a8;min-height:24px;margin:4px 0 0}
+.lockBox.shake{animation:shake2 .4s}
+@keyframes shake2{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.loading{color:#a9c2b4;text-align:center;padding:40px 0}
+</style>
+<div class="lock" id="lock" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <div class="lockBox" id="lockBox">
+    <canvas id="couple2" width="33" height="21" aria-hidden="true"></canvas>
+    <h2 id="lockTitle">Just for you</h2>
+    <p>Answer this to open your advent:</p>
+    <p class="hint" id="hint"></p>
+    <form id="lockForm" autocomplete="off">
+      <input id="pw" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Answer" placeholder="Your answer">
+      <button type="submit" id="unlockBtn">Open</button>
+    </form>
+    <p class="err" id="err" role="alert"></p>
+  </div>
+</div>
+<script>
+{
+const YEAR=2026;
+const $=id=>document.getElementById(id);
+const DAYS=Array.from({length:24},(_,i)=>({day:i+1}));
+const cache={};     // day -> {title,song,poem,photo}
+let KEY=null,META=null;
+
+// ---------- what day is it in the UK? ----------
+function ukToday(){
+  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());
+  const get=t=>+parts.find(p=>p.type===t).value;
+  const y=get('year'),m=get('month'),d=get('day');
+  if(y<YEAR||(y===YEAR&&m<12)) return 0;
+  if(y>YEAR||(y===YEAR&&m===12&&d>24)) return 25;
+  return d;
+}
+let today=ukToday();
+const pv=new URLSearchParams(location.search).get('preview');
+if(pv&&/^\d{1,2}$/.test(pv)){today=Math.min(25,Math.max(0,+pv));$('previewBadge').hidden=false;$('previewBadge').textContent='PREVIEW: '+today+' DEC';}
+
+// ---------- remembering opened envelopes ----------
+let opened=new Set();
+try{opened=new Set(JSON.parse(localStorage.getItem('rn-advent-opened')||'[]'));}catch(e){}
+const save=()=>{try{localStorage.setItem('rn-advent-opened',JSON.stringify([...opened]));}catch(e){}};
+const stateOf=n=>n>today?'locked':(n===today?'today':'past');
+const tilts=[-2,1.5,-1,2,0.5,-1.5,1,-0.5];
+
+// ---------- unscrambling (the files on GitHub are encrypted) ----------
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const norm=s=>s.trim().toLowerCase().replace(/\s+/g,' ');
+async function deriveKey(pw){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(norm(pw)),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(META.salt),iterations:META.iterations,hash:'SHA-256'},base,{name:'AES-GCM',length:256},true,['decrypt']);
+}
+async function decrypt(key,bytes){
+  const iv=bytes.slice(0,12),data=bytes.slice(12);
+  return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,data));
+}
+async function checkKey(key){
+  try{const out=await decrypt(key,b64(META.check));return new TextDecoder().decode(out)==='R&N';}catch(e){return false;}
+}
+async function loadDay(n){
+  if(cache[n]) return cache[n];
+  const res=await fetch('vault/d'+String(n).padStart(2,'0')+'.txt',{cache:'no-store'});
+  if(!res.ok) throw new Error('missing');
+  const bytes=b64((await res.text()).trim());
+  const json=JSON.parse(new TextDecoder().decode(await decrypt(KEY,bytes)));
+  cache[n]=json;return json;
+}
+
+// ---------- the grid ----------
+const grid=$('grid');
+function render(){
+  grid.innerHTML='';
+  DAYS.forEach((d,i)=>{
+    const st=stateOf(d.day);
+    const b=document.createElement('button');
+    b.className='env '+st+(opened.has(d.day)&&st!=='locked'?' opened':'');
+    b.style.setProperty('--tilt',tilts[i%tilts.length]+'deg');
+    b.dataset.day=d.day;
+    const left=d.day-today;
+    b.setAttribute('aria-label',st==='locked'?`Day ${d.day}, opens in ${left} day${left>1?'s':''}`:`Open day ${d.day}`);
+    const peek=document.createElement('div');peek.className='peek';
+    const pi=document.createElement('div');
+    if(cache[d.day]&&cache[d.day].photo) pi.style.setProperty('--ph',`url("${cache[d.day].photo}")`);
+    peek.appendChild(pi);
+    const body=document.createElement('div');body.className='body';
+    const flap=document.createElement('div');flap.className='flap';
+    const seal=document.createElement('div');seal.className='seal';seal.textContent=d.day;
+    const tag=document.createElement('div');tag.className='tag';
+    tag.textContent=st==='today'?'Today!':(st==='locked'?(left===1?'Tomorrow':'In '+left+' days'):'');
+    b.append(peek,body,flap,seal,tag);
+    grid.appendChild(b);
+  });
+}
+// load thumbnails for envelopes she has already opened
+async function loadOpenedThumbs(){
+  for(const n of [...opened].sort((a,b)=>a-b)){
+    if(stateOf(n)==='locked')continue;
+    try{await loadDay(n);}catch(e){}
+  }
+  render();
+}
+grid.addEventListener('click',e=>{
+  const b=e.target.closest('.env');if(!b)return;
+  const n=+b.dataset.day;
+  if(stateOf(n)==='locked'){
+    b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
+    const left=n-today;
+    toast(left===1?'Not yet — this one opens tomorrow':'Not yet — this one opens in '+left+' days');
+    return;
+  }
+  openDay(n);
+});
+let tTimer;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(tTimer);tTimer=setTimeout(()=>t.classList.remove('show'),2200);}
+
+// ---------- opening a day ----------
+const sheet=$('sheet');
+let current=0;
+function spotifyId(url){const m=/track[/:]([A-Za-z0-9]{22})/.exec(url||'');return m?m[1]:'';}
+async function openDay(n){
+  current=n;opened.add(n);save();
+  $('dayLabel').textContent='Day '+n;
+  $('caption').textContent='';$('poem').textContent='';$('song').innerHTML='';$('spotifyBtn').hidden=true;
+  const ph=$('photo');ph.style.backgroundImage='';ph.textContent='Opening…';
+  $('prevBtn').disabled=n<=1;$('nextBtn').disabled=n>=Math.min(24,today);
+  sheet.classList.remove('open');void sheet.offsetWidth;sheet.classList.add('open');
+  sheet.scrollTop=0;document.body.style.overflow='hidden';
+  $('closeBtn').focus({preventScroll:true});
+  let d;
+  try{d=await loadDay(n);}catch(e){ph.textContent='Could not open this one — check your connection and try again.';return;}
+  if(current!==n)return;
+  if(d.photo){ph.style.backgroundImage=`url("${d.photo}")`;ph.textContent='';}
+  else ph.textContent='Photo for day '+n+' goes here';
+  $('caption').textContent=d.title||'';
+  const id=spotifyId(d.song),song=$('song');song.innerHTML='';
+  if(id){
+    const f=document.createElement('iframe');
+    f.src='https://open.spotify.com/embed/track/'+id+'?theme=0';
+    f.allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+    f.loading='lazy';f.title='Song for day '+n;song.appendChild(f);
+    $('spotifyBtn').href='https://open.spotify.com/track/'+id;$('spotifyBtn').hidden=false;
+  }else{
+    const p=document.createElement('div');p.className='noSong';p.textContent='The song for this day goes here';song.appendChild(p);
+  }
+  $('poem').textContent=d.poem||'';
+  render();
+}
+function closeDay(){sheet.classList.remove('open');document.body.style.overflow='';$('song').innerHTML='';
+  const b=grid.querySelector(`[data-day="${current}"]`);if(b)b.focus({preventScroll:true});}
+$('closeBtn').addEventListener('click',closeDay);
+$('prevBtn').addEventListener('click',()=>{if(current>1)openDay(current-1);});
+$('nextBtn').addEventListener('click',()=>{if(current<Math.min(24,today))openDay(current+1);});
+document.addEventListener('keydown',e=>{
+  if(!sheet.classList.contains('open'))return;
+  if(e.key==='Escape')closeDay();
+  if(e.key==='ArrowLeft'&&current>1)openDay(current-1);
+  if(e.key==='ArrowRight'&&current<Math.min(24,today))openDay(current+1);
+});
+
+// ---------- decorations ----------
+(function(){
+  const svg=$('lights');let s='<path d="M0 6 Q100 26 200 10 T400 8" stroke="rgba(240,220,160,.5)" fill="none" stroke-width="1"/>';
+  const cols=['#e63946','#e9c46a','#a8dadc','#e07a5f','#7ad09a'];
+  for(let i=0;i<14;i++){
+    const x=14+i*28,y=i<7?6+Math.sin(i/7*Math.PI)*15:9+Math.sin((i-7)/7*Math.PI)*-2+4;
+    s+=`<circle cx="${x}" cy="${y+5}" r="4" fill="${cols[i%5]}"><animate attributeName="opacity" values="1;.35;1" dur="${1.6+i%4*.4}s" repeatCount="indefinite"/></circle>`;
+  }
+  svg.innerHTML=s;
+})();
+(function(){
+  const box=$('snow');
+  for(let i=0;i<34;i++){
+    const f=document.createElement('i');const size=2+Math.random()*3;
+    f.style.left=Math.random()*100+'vw';f.style.width=f.style.height=size+'px';
+    f.style.animationDuration=(8+Math.random()*10)+'s';f.style.animationDelay=(-Math.random()*18)+'s';
+    f.style.setProperty('--dx',(Math.random()*40-20)+'px');box.appendChild(f);
+  }
+})();
+function drawCouple(c){
+  const x=c.getContext('2d');
+  const b=(px,py,w,h,col)=>{x.fillStyle=col;x.fillRect(px,py,w,h);};
+  function person(p,gx,her,flip){
+    const fx=(q,w)=>flip?gx+7-q-w:gx+q;
+    b(fx(0,7),0,7,3,p.hair);
+    if(her){b(fx(-1,2),2,2,5,p.hairD);b(fx(6,2),2,2,5,p.hairD);}else{b(fx(-1,1),2,1,3,p.hairD);b(fx(7,1),2,1,3,p.hairD);}
+    b(fx(0,7),3,7,5,'#ffdcc8');
+    b(fx(1,2),4,2,2,p.eye);b(fx(4,2),4,2,2,p.eye);b(fx(1,1),4,1,1,'#fff');b(fx(4,1),4,1,1,'#fff');
+    b(fx(2,3),7,3,1,'#c05050');
+    b(fx(0,7),8,7,4,p.top);b(fx(-2,2),9,2,3,p.top);b(fx(7,2),9,2,3,p.top);
+    b(fx(0,3),12,3,3,'#2e4a70');b(fx(4,3),12,3,3,'#2e4a70');
+    b(fx(-1,4),15,4,1,'#eee');b(fx(4,4),15,4,1,'#eee');b(fx(0,2),15,2,1,p.stripe);b(fx(5,2),15,2,1,p.stripe);
+  }
+  person({hair:'#5c3d2e',hairD:'#4a3020',eye:'#4a7a9a',top:'#1a1a3e',stripe:'#264653'},6,false,false);
+  person({hair:'#7a1828',hairD:'#6a1525',eye:'#2a9a5a',top:'#111',stripe:'#e63946'},19,true,true);
+  b(14,10,6,4,'#f6eedb');b(16,11,2,2,'#b3203a');
+  b(0,16,33,5,'#f1faee');b(0,16,33,1,'#ffffff');
+}
+drawCouple($('couple'));drawCouple($('couple2'));
+
+// ---------- the lock ----------
+async function unlocked(){
+  $('lock').classList.remove('show');
+  render();
+  loadOpenedThumbs();
+}
+$('lockForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const pw=$('pw').value;if(!pw.trim())return;
+  $('unlockBtn').textContent='Opening…';$('unlockBtn').disabled=true;$('err').textContent='';
+  const key=await deriveKey(pw);
+  if(await checkKey(key)){
+    KEY=key;
+    try{const raw=new Uint8Array(await crypto.subtle.exportKey('raw',key));localStorage.setItem('rn-advent-key',btoa(String.fromCharCode(...raw)));}catch(err){}
+    unlocked();
+  }else{
+    $('err').textContent="That's not it — try again";
+    const box=$('lockBox');box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake');
+    $('unlockBtn').textContent='Open';$('unlockBtn').disabled=false;$('pw').select();
+  }
+});
+
+(async function start(){
+  render();
+  try{
+    META=await (await fetch('vault/meta.json',{cache:'no-store'})).json();
+  }catch(e){$('hint').textContent='';$('err').textContent='Could not load — check your connection.';$('lock').classList.add('show');return;}
+  $('hint').textContent=META.hint||'';
+  // already unlocked on this phone?
+  try{
+    const saved=localStorage.getItem('rn-advent-key');
+    if(saved){
+      const key=await crypto.subtle.importKey('raw',b64(saved),{name:'AES-GCM'},true,['decrypt']);
+      if(await checkKey(key)){KEY=key;unlocked();return;}
+    }
+  }catch(e){}
+  $('lock').classList.add('show');
+  setTimeout(()=>$('pw').focus(),300);
+})();
+}
+</script>
+</body>
+</html>
