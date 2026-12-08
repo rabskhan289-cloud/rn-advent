@@ -34,13 +34,12 @@ header canvas{width:132px;height:84px;image-rendering:pixelated;display:block;ma
 .rn{font:16px 'Press Start 2P',monospace;color:var(--gold);letter-spacing:2px;text-shadow:2px 2px 0 var(--waxD)}
 h1{font:700 40px/1.05 Caveat,cursive;margin:6px 0 2px;color:var(--paper)}
 .sub{color:#a9c2b4;font-size:15px;margin:0}
-.back{position:absolute;left:14px;top:40px;font:10px 'Press Start 2P',monospace;color:var(--gold);text-decoration:none;padding:12px 6px;min-height:44px}
+.preview[hidden]{display:none}
 .preview{display:inline-block;margin-top:10px;font:11px 'Press Start 2P',monospace;color:#13261f;background:var(--gold);padding:6px 8px;border-radius:4px}
 </style>
 <div class="lights" aria-hidden="true"><svg viewBox="0 0 400 34" preserveAspectRatio="none" id="lights"></svg></div>
 <div class="snow" id="snow" aria-hidden="true"></div>
 <header>
-  <a class="back" href="https://rabskhan289-cloud.github.io/se-gift/">◄ R&amp;N</a>
   <canvas id="couple" width="33" height="21" aria-label="The two of us in pixel art"></canvas>
   <div class="rn">R&amp;N</div>
   <h1>Our Advent</h1>
@@ -188,6 +187,10 @@ const pv=new URLSearchParams(location.search).get('preview');
 if(pv&&/^\d{1,2}$/.test(pv)){today=Math.min(25,Math.max(0,+pv));$('previewBadge').hidden=false;$('previewBadge').textContent='PREVIEW: '+today+' DEC';}
 
 // ---------- remembering opened envelopes ----------
+if(new URLSearchParams(location.search).has('reset')){
+  try{localStorage.removeItem('rn-advent-opened');localStorage.removeItem('rn-advent-key');}catch(e){}
+  history.replaceState(null,'',location.pathname);
+}
 let opened=new Set();
 try{opened=new Set(JSON.parse(localStorage.getItem('rn-advent-opened')||'[]'));}catch(e){}
 const save=()=>{try{localStorage.setItem('rn-advent-opened',JSON.stringify([...opened]));}catch(e){}};
